@@ -108,18 +108,19 @@ Switching to another side tab is respected. LazyChamp takes focus again only aft
 
 If neither client is recognised, the toolbar icon opens LazyChamp as a floating window. Press **Esc** to close it.
 
-## Browser compatibility
+## Browser compatibility and installation
 
-LazyChamp has dedicated extension versions for:
+LazyChamp provides separate packages for Mozilla Firefox and Chromium-based browsers, including Microsoft Edge, Google Chrome, and Brave.
 
-- Mozilla Firefox
-- Chromium-based browsers
+See the **[Installation Guide](INSTALLATION.md)** for step-by-step instructions. It explains how to load the Chromium package as an unpacked extension and how to temporarily load the current unsigned Firefox package.
 
-Installation links will be added here when the public store listings are available.
+**Firefox note:** The current Firefox package is temporary and must be loaded again after Firefox restarts. Permanent installation will require a Mozilla-signed release.
+
+Download the packages from the [latest GitHub release](https://github.com/DiLazyToro/LazyChamp/releases/latest).
 
 ## Known limits and testing
 
-- The extension has been tested in headless Chromium against mock Pokémon Showdown pages for the new and classic clients. The new-client mock uses the real Preact library. It has not yet been run against the live site, in Firefox, or alongside Showdex.
+- The extension has been manually tested in Chromium-based browsers and Firefox, including on Pokémon Showdown. Automated tests also cover mock Pokémon Showdown pages for the new and classic clients. The new-client mock uses the real Preact library.
 - Team tabs are recognised by their room IDs (`team-...`) in the client source. If Showdown changes those IDs, that rule may need updating.
 - Base stats come from Showdown's `pokedex.json`. Changes to Champions base stats in a separate data file are not picked up.
 - Battle-only formes are hidden from search because Showdown rejects them in teams.
