@@ -26,44 +26,34 @@ Keep the extracted folder on your computer. The browser loads the extension from
 
 ## Mozilla Firefox
 
-Firefox's standard Release version requires extensions to be digitally signed by Mozilla. The current LazyChamp Firefox package is unsigned, so it cannot be installed permanently in standard Firefox. There are two ways to use it:
+**Recommended: install LazyChamp directly from the official Firefox Add-ons website.**
 
-### Option A: Temporary installation in standard Firefox (easiest)
+1. Open the **[LazyChamp page on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/lazychamp/)**.
+2. Click **Add to Firefox**.
+3. Review the requested permissions and confirm.
+4. Visit [Pokémon Showdown](https://play.pokemonshowdown.com/) or refresh the page if it was already open.
 
-1. Download **LazyChamp-v1.0.0-Firefox.zip** from the [latest GitHub release](https://github.com/DiLazyToro/LazyChamp/releases/latest).
-2. In Firefox, enter `about:debugging` in the address bar.
-3. Select **This Firefox**.
-4. Click **Load Temporary Add-on…**.
-5. Select the downloaded LazyChamp Firefox ZIP file.
-6. Visit [Pokémon Showdown](https://play.pokemonshowdown.com/) or refresh the page if it was already open.
+LazyChamp has been reviewed and signed by Mozilla, so it can be installed permanently in standard Firefox. Firefox will deliver future updates through the add-on system.
 
-LazyChamp should now be loaded in Firefox.
+If you need the ZIP package for testing or another supported workflow, it remains available from the [GitHub Releases page](https://github.com/DiLazyToro/LazyChamp/releases). The advanced unsigned-installation workaround below is no longer necessary for ordinary Firefox users.
 
-**Temporary add-ons are removed when Firefox closes or restarts.** To use LazyChamp again after restarting Firefox, repeat these steps.
+### Advanced: manual installation of an unsigned package
 
-### Option B: Permanent installation in Firefox Developer Edition, Nightly, or ESR (advanced)
-
-Firefox Developer Edition, Firefox Nightly, and Firefox ESR can be configured to accept unsigned extensions. This is an advanced workaround intended for users who understand the security trade-off. It is not available in standard Firefox Release.
+This method is intended only for testing or development. Firefox's standard Release version requires signed extensions. Developer Edition, Nightly, and ESR can be configured to accept unsigned extensions, but disabling signature enforcement weakens browser security.
 
 1. Install [Firefox Developer Edition](https://www.mozilla.org/firefox/developer/) (or use Firefox Nightly or ESR).
 2. Open that Firefox version and enter `about:config` in the address bar.
 3. Accept the warning.
 4. Search for the preference `xpinstall.signatures.required`.
 5. Change its value to **false**.
-6. Download **LazyChamp-v1.0.0-Firefox.zip** from the [latest GitHub release](https://github.com/DiLazyToro/LazyChamp/releases/latest).
-7. Make a copy of the downloaded ZIP and rename the copy's file extension from `.zip` to `.xpi`. The XPI is the Firefox add-on package; do not extract it.
+6. Download the Firefox ZIP package from the [latest GitHub release](https://github.com/DiLazyToro/LazyChamp/releases/latest).
+7. Make a copy of the downloaded ZIP and rename the copy's file extension from `.zip` to `.xpi`. Do not extract it.
 8. In Firefox, open `about:addons`.
 9. Open the gear menu and choose **Install Add-on From File…**.
-10. Select the renamed `LazyChamp-v1.0.0-Firefox.xpi` file and confirm the installation.
-11. Visit [Pokémon Showdown](https://play.pokemonshowdown.com/) or refresh the page if it was already open.
+10. Select the renamed XPI file and confirm the installation.
 
-The extension should remain installed after restarting that Firefox installation, as long as signature enforcement remains disabled.
+**Security warning:** Disabling signature enforcement weakens Firefox's protection against malicious add-ons. Only use this method if you understand the risk and trust the package. Consider using a separate Firefox profile. For normal use, install the signed add-on from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/lazychamp/).
 
-**Security warning:** Disabling signature enforcement weakens Firefox's protection against malicious add-ons. Only do this if you understand the risk, and only install extensions you trust. Consider using a separate Firefox profile for this purpose rather than changing the security settings of your everyday browser profile. If you use this method, remember that unsigned add-ons will not install in ordinary Firefox Release.
-
-### Permanent installation in standard Firefox (recommended)
-
-For ordinary Firefox users, the recommended permanent method is a Mozilla-signed LazyChamp release. Mozilla requires add-ons to be signed even when developers distribute them outside the public Add-ons directory. Once LazyChamp has a signed package, it can be distributed directly or through [Firefox Add-ons](https://addons.mozilla.org/firefox/).
 
 ## Troubleshooting
 
