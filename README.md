@@ -112,11 +112,11 @@ If neither client is recognised, the toolbar icon opens LazyChamp as a floating 
 
 LazyChamp provides separate packages for Mozilla Firefox and Chromium-based browsers, including Microsoft Edge, Google Chrome, and Brave.
 
-See the **[Installation Guide](INSTALLATION.md)** for step-by-step instructions. It covers Chromium's unpacked-extension installation, temporary installation in standard Firefox, and an advanced permanent unsigned-installation option for Firefox Developer Edition, Nightly, or ESR.
+See the **[Installation Guide](INSTALLATION.md)** for step-by-step instructions.
 
-**Firefox note:** Standard Firefox Release requires Mozilla-signed extensions. The current unsigned Firefox package can be loaded temporarily in standard Firefox, or installed persistently in Developer Edition, Nightly, or ESR after disabling signature enforcement. This advanced workaround weakens browser security; the guide explains the risks. A signed package is the recommended permanent option for standard Firefox.
+**Firefox users:** LazyChamp is now available as a Mozilla-reviewed, signed add-on. Install it directly from the **[LazyChamp page on Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/lazychamp/)**. This is the recommended option for Firefox users; updates are delivered through Firefox.
 
-Download the packages from the [latest GitHub release](https://github.com/DiLazyToro/LazyChamp/releases/latest).
+Chromium users can download the package for their browser from the [latest GitHub release](https://github.com/DiLazyToro/LazyChamp/releases/latest).
 
 ## Known limits and testing
 
