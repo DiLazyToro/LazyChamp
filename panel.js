@@ -54,6 +54,86 @@
     return el;
   }
 
+  const POKEMON_ICON_SHEET = 'https://play.pokemonshowdown.com/sprites/pokemonicons-sheet.png?v22';
+  const ITEM_ICON_SHEET = 'https://play.pokemonshowdown.com/sprites/itemicons-sheet.png?v1';
+  const toIconID = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  let stateItems = null;
+
+  // Showdown's icon sheet has special indices for formes that do not correspond to their dex number.
+  const POKEMON_ICON_OVERRIDES = {
+    egg: 1033,
+    pikachubelle: 1034, pikachulibre: 1035, pikachuphd: 1036, pikachupopstar: 1037,
+    pikachurockstar: 1038, pikachucosplay: 1039,
+    unownexclamation:1040, unownquestion:1041, unownb:1042, unownc:1043, unownd:1044,
+    unowne:1045, unownf:1046, unowng:1047, unownh:1048, unowni:1049, unownj:1050,
+    unownk:1051, unownl:1052, unownm:1053, unownn:1054, unowno:1055, unownp:1056,
+    unownq:1057, unownr:1058, unowns:1059, unownt:1060, unownu:1061, unownv:1062,
+    unownw:1063, unownx:1064, unowny:1065, unownz:1066,
+    castformrainy: 1067, castformsnowy: 1068, castformsunny: 1069,
+    deoxysattack: 1070, deoxysdefense: 1071, deoxysspeed: 1072,
+    burmysandy: 1073, burmytrash: 1074, wormadamsandy: 1075, wormadamtrash: 1076,
+    cherrimsunshine: 1077, shelloseast: 1078, gastrodoneast: 1079,
+    rotomfan: 1080, rotomfrost: 1081, rotomheat: 1082, rotommow: 1083, rotomwash: 1084,
+    giratinaorigin: 1085, shayminsky: 1086,
+    unfezantf: 1087, basculinbluestriped: 1088, darmanitanzen: 1089,
+    tornadustherian: 1098, thundurustherian: 1099, landorustherian: 1100,
+    kyuremblack: 1101, kyuremwhite: 1102, keldeoresolute: 1103, meloettapirouette: 1104,
+    vivillonfancy: 1108, pyroarf: 1124, meowsticf: 1147, aegislashblade: 1148,
+    hoopaunbound: 1150, rattataalola: 1151, raticatealola: 1152, raichualola: 1153,
+    sandshrewalola: 1154, sandslashalola: 1155, vulpixalola: 1156, ninetalesalola: 1157,
+    diglettalola: 1158, dugtrioalola: 1159, meowthalola: 1160, persianalola: 1161,
+    greninjaash: 1169, zygarde10: 1170, zygardecomplete: 1171,
+    oricoriopompom: 1172, oricoriopau: 1173, oricoriosensu: 1174,
+    lycanrocmidnight: 1175, wishiwashischool: 1176,
+    meowthgalar: 1198, ponytagalar: 1199, rapidashgalar: 1200, farfetchdgalar: 1201,
+    weezinggalar: 1202, mrmimegalar: 1203, corsolagalar: 1204, zigzagoongalar: 1205,
+    linoonegalar: 1206, darumakagalar: 1207, darmanitangalar: 1208, darmanitangalarzen: 1209,
+    yamaskgalar: 1210, stunfiskgalar: 1211,
+    eiscuenoice: 1223, indeedeef: 1224, morpekohangry: 1225,
+    zaciancrowned: 1226, zamazentacrowned: 1227, slowpokegalar: 1228, slowbrogalar: 1229,
+    growlithehisui: 1238, arcaninehisui: 1239, voltorbhisui: 1240, electrodehisui: 1241,
+    typhlosionhisui: 1242, qwilfishhisui: 1243, sneaselhisui: 1244,
+    samurotthisui: 1245, lilliganthisui: 1246, zoruahisui: 1247, zoroarkhisui: 1248,
+    braviaryhisui: 1249, sliggoohisui: 1250, goodrahisui: 1251, avalugghisui: 1252,
+    decidueyehisui: 1253,
+    taurospaldeacombat: 1256, taurospaldeablaze: 1257, taurospaldeaaqua: 1258,
+    wooperpaldea: 1259, oinkolognef: 1260, palafinhero: 1261, mausholdfour: 1262,
+    tatsugiridroopy: 1263, tatsugiristretchy: 1264,
+    gimmighoulroaming: 1268, dialgaorigin: 1269, palkiaorigin: 1270,
+    basculinwhitestriped: 1271, ursalunabloodmoon: 1272,
+    ogerponwellspring: 1273, ogerponhearthflame: 1274, ogerponcornerstone: 1275,
+    terapagosterastal: 1276, terapagosstellar: 1277,
+    venusaurmega: 1320, charizardmegax: 1321, charizardmegay: 1322, blastoisemega: 1323,
+    beedrillmega:1324, pidgeotmega:1325, alakazammega:1326, slowbromega:1327, gengarmega:1328,
+    kangaskhanmega:1329, pinsirmega:1330, gyaradosmega:1331, aerodactylmega:1332,
+    mewtwomegax:1333, mewtwomegay:1334, ampharosmega:1335, steelixmega:1336,
+    scizormega:1337, heracrossmega:1338, houndoommega:1339, tyranitarmega:1340,
+    sceptilemega:1341, blazikenmega:1342, swampertmega:1343, gardevoirmega:1344,
+    sableyemega:1345, mawilemega:1346, aggronmega:1347, medichammega:1348,
+    manectricmega:1349, sharpedomega:1350, cameruptmega:1351, altariamega:1352,
+    banettemega:1353, absolmega:1354, glaliemega:1355, salamencemega:1356,
+    metagrossmega:1357, latiasmega:1358, latiosmega:1359, kyogreprimal:1360,
+    groudonprimal:1361, rayquazamega:1362, lopunnymega:1363, garchompmega:1364,
+    lucariomega:1365, abomasnowmega:1366, gallademega:1367, audinomega:1368, dianciemega:1369,
+    charizardgmax: 1370, pikachugmax: 1372, meowthgmax: 1373, gengargmax: 1375,
+    venusaurgmax: 1397, blastoisemega: 1323, blastoisegmax: 1398,
+    clefablemega: 1404, starmiemega: 1406, dragonitemega: 1407,
+    raichumegax: 1430, raichumegay: 1431,
+    greninjabond: 658, gumshoostotem: 735, raticatealolatotem: 1152,
+    marowakalolatotem: 1168, araquanidtotem: 752, lurantistotem: 754,
+    salazzletotem: 758, vikavolttotem: 738, togedemarutotem: 777,
+    mimikyutotem: 778, mimikyubustedtotem: 778, ribombeetotem: 743, kommoototem: 784
+  };
+
+  const ITEM_ICON_FALLBACK = {
+    abomasite:575, airballoon:6, assaultvest:581, bigroot:29, blacksludge:34, brightpowder:51,
+    boosterenergy:745, choiceband:68, choicescarf:69, choicespecs:70, clearamulet:747,
+    covertcloak:750, eviolite:130, focussash:151, heavydutyboots:715, ironball:224,
+    leftovers:242, lifeorb:249, lightclay:252, lumberry:262, mentalherb:285,
+    protectivepads:663, quickclaw:373, rockyhelmet:417, safetygoggles:604, shellbell:438,
+    sitrusberry:448, terrainextender:662, toxicorb:515, weaknesspolicy:609, widelens:537
+  };
+
   async function copyText(text) {
     try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* try the old way */ }
     try {
@@ -94,13 +174,148 @@
     return dexPromise;
   }
 
+  function parseItemsJS(text) {
+    let i = 0;
+    const src = String(text || '');
+    const fail = m => { throw new Error('item data: ' + m + ' (position ' + i + ')'); };
+    const ws = () => {
+      for (;;) {
+        const c = src[i];
+        if (c === ' ' || c === '\n' || c === '\r' || c === '\t' || c === '\ufeff') i++;
+        else if (c === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') i++; }
+        else if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? src.length : e + 2; }
+        else return;
+      }
+    };
+    const str = q => {
+      let out = ''; i++;
+      while (i < src.length && src[i] !== q) {
+        const c = src[i++];
+        if (c !== '\\') { out += c; continue; }
+        const d = src[i++];
+        if (d === 'n') out += '\n';
+        else if (d === 't') out += '\t';
+        else if (d === 'r') out += '\r';
+        else if (d === 'u') { out += String.fromCharCode(parseInt(src.substr(i, 4), 16)); i += 4; }
+        else if (d === 'x') { out += String.fromCharCode(parseInt(src.substr(i, 2), 16)); i += 2; }
+        else out += d;
+      }
+      if (i >= src.length) fail('unterminated string');
+      i++;
+      return out;
+    };
+    const key = () => {
+      ws();
+      const c = src[i];
+      if (c === '"' || c === "'") return str(c);
+      const m = /^[A-Za-z_$0-9]+/.exec(src.slice(i, i + 80));
+      if (!m) fail('unexpected character');
+      i += m[0].length;
+      return m[0];
+    };
+    const val = () => {
+      ws();
+      const c = src[i];
+      let m;
+      if (c === '{') return obj();
+      if (c === '[') return arr();
+      if (c === '"' || c === "'" || c === '`') return str(c);
+      m = /^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(src.slice(i, i + 40));
+      if (m) { i += m[0].length; return parseFloat(m[0]); }
+      m = /^(true|false|null|undefined|NaN|Infinity)/.exec(src.slice(i, i + 40));
+      if (m) { i += m[0].length; return m[0] === 'true' ? true : m[0] === 'false' ? false : m[0] === 'NaN' ? NaN : m[0] === 'Infinity' ? Infinity : null; }
+      fail('unsupported value');
+    };
+    const arr = () => {
+      const out = []; i++; ws();
+      while (src[i] !== ']') {
+        out.push(val()); ws();
+        if (src[i] === ',') { i++; ws(); } else if (src[i] !== ']') fail('expected a comma');
+      }
+      i++;
+      return out;
+    };
+    const obj = () => {
+      const out = {}; i++; ws();
+      while (src[i] !== '}') {
+        const k = key(); ws();
+        if (src[i] !== ':') fail('expected a colon');
+        i++;
+        out[k] = val(); ws();
+        if (src[i] === ',') { i++; ws(); } else if (src[i] !== '}') fail('expected a comma');
+      }
+      i++;
+      return out;
+    };
+
+    ws();
+    const assignment = /(?:exports\.BattleItems|BattleItems)\s*=\s*/.exec(src);
+    if (assignment) i = assignment.index + assignment[0].length;
+    ws();
+    if (src[i] !== '{') fail('BattleItems object not found');
+    return obj();
+  }
+
+  let itemsPromise = null;
+  function loadItems() {
+    if (itemsPromise) return itemsPromise;
+    itemsPromise = (async () => {
+      const urls = ['/data/items.js', '/data/items.json'];
+      for (const url of urls) {
+        try {
+          const res = await fetch(url, { signal: undefined, credentials: 'omit' });
+          if (!res.ok) continue;
+          if (url.endsWith('.json')) return await res.json();
+          return parseItemsJS(await res.text());
+        } catch (e) { /* try the next Showdown item source */ }
+      }
+      return null;
+    })();
+    return itemsPromise;
+  }
+
+  function pokemonIconIndex(pkmn) {
+    if (!pkmn) return null;
+    const id = toIconID(pkmn.id || pkmn.name);
+    if (POKEMON_ICON_OVERRIDES[id] != null) return POKEMON_ICON_OVERRIDES[id];
+    const n = pkmn.num > 0 && pkmn.num <= 1025 ? pkmn.num : 0;
+    return n;
+  }
+
+  function pokemonIconElement(pkmn) {
+    const n = pokemonIconIndex(pkmn);
+    if (n == null) return null;
+    const el = h('span', { class: 'lc-pokemon-icon', role: 'img', 'aria-label': pkmn.name });
+    el.style.backgroundImage = 'url(' + POKEMON_ICON_SHEET + ')';
+    el.style.backgroundPosition = '-' + (n % 12) * 40 + 'px -' + Math.floor(n / 12) * 30 + 'px';
+    return el;
+  }
+
+  function itemSpritenum(name) {
+    const id = toIconID(name);
+    if (!id) return null;
+    const item = stateItems && stateItems[id];
+    if (item && item.spritenum != null) return item.spritenum;
+    return ITEM_ICON_FALLBACK[id] != null ? ITEM_ICON_FALLBACK[id] : null;
+  }
+
+  function itemIconElement(name) {
+    const n = itemSpritenum(name);
+    if (n == null) return null;
+    const el = h('span', { class: 'lc-item-icon', role: 'img', 'aria-label': name, title: name });
+    el.style.backgroundImage = 'url(' + ITEM_ICON_SHEET + ')';
+    el.style.backgroundPosition = '-' + (n % 16) * 24 + 'px -' + Math.floor(n / 16) * 24 + 'px';
+    return el;
+  }
+
   // ---------- the app ----------
   function mountApp(root) {
     root.classList.add('lc-root');
     root.dataset.client = client || 'unknown';
     root.replaceChildren();
 
-    const state = { dex: null, set: null, results: [], active: -1, creep: prefs.getCreep(), benchmarks: null };
+    const state = { dex: null, items: null, set: null, results: [], active: -1, creep: prefs.getCreep(), benchmarks: null, previewOutput: '', previewMode: null };
+    stateItems = state.items;
     const opts = () => ({ speedCreep: state.creep, benchmarks: state.benchmarks });
     const lookup = n => (state.dex ? state.dex.byName[String(n).trim().toLowerCase()] || null : null);
     const ui = { rows: {} };
@@ -118,9 +333,10 @@
     // -- search
     ui.search = h('input', { type: 'search', placeholder: 'Search a Pok\u00e9mon by name or number', autocomplete: 'off', 'aria-label': 'Search a Pok\u00e9mon', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'lc-results', disabled: true });
     ui.results = h('ul', { class: 'lc-results', id: 'lc-results', role: 'listbox', hidden: true });
+    ui.pokemonIcon = h('span', { class: 'lc-pokemon-icon lc-pokemon-icon-empty', 'aria-hidden': 'true' });
     ui.name = h('strong');
     ui.types = h('span');
-    ui.species = h('div', { class: 'lc-species', hidden: true }, ui.name, ui.types);
+    ui.species = h('div', { class: 'lc-species', hidden: true }, ui.pokemonIcon, ui.name, ui.types);
     ui.empty = h('p', { class: 'lc-empty', text: 'Pick a Pok\u00e9mon above, or paste a set under Import a set.' });
     const pickCard = h('section', { class: 'lc-card' }, h('div', { class: 'lc-search' }, ui.search, ui.results), ui.species, ui.empty);
 
@@ -131,13 +347,16 @@
     }));
     ui.ability = h('select', { 'aria-label': 'Ability' });
     ui.item = h('input', { type: 'text', 'aria-label': 'Item', placeholder: 'Item', autocomplete: 'off' });
+    ui.itemIcon = h('span', { class: 'lc-item-icon lc-item-icon-empty', 'aria-hidden': 'true' });
+    const itemControl = h('div', { class: 'lc-item-control' }, ui.itemIcon, ui.item);
     ui.level = h('input', { type: 'number', min: 1, max: 100, step: 1, 'aria-label': 'Showdown level' });
     ui.preset = h('select', { 'aria-label': 'Preset spread' }, C.PRESETS.map(p => h('option', { value: p.label, text: p.label })));
     ui.moves = [0, 1, 2, 3].map(i => h('input', { type: 'text', 'aria-label': 'Move ' + (i + 1), placeholder: 'Move ' + (i + 1), autocomplete: 'off' }));
     const field = (label, control) => h('label', { class: 'lc-field' }, h('span', { text: label }), control);
     ui.setCard = h('section', { class: 'lc-card', hidden: true },
       h('div', { class: 'lc-fields' },
-        field('Nature', ui.nature), field('Ability', ui.ability), field('Item', ui.item),
+        field('Nature', ui.nature), field('Ability', ui.ability),
+        h('label', { class: 'lc-field' }, h('span', { text: 'Item' }), itemControl),
         field('Showdown level', ui.level), field('Preset spread', ui.preset)),
       h('div', { class: 'lc-moves' }, ui.moves));
 
@@ -174,14 +393,20 @@
     }
     ui.totEv = h('span', { class: 'lc-total std' });
     ui.totPt = h('span', { class: 'lc-total champ' });
+    ui.evRemaining = h('span', { class: 'lc-remaining', hidden: true });
+    ui.ptRemaining = h('span', { class: 'lc-remaining', hidden: true });
+    const evSummary = h('div', { class: 'lc-total-summary' }, ui.totEv, ui.evRemaining);
+    const ptSummary = h('div', { class: 'lc-total-summary' }, ui.totPt, ui.ptRemaining);
     ui.note = h('p', { class: 'lc-note', text: 'Showdown stats assume 31 IVs. Champions stats are level 50 with 31 IVs. Linked values show the fewest points (or EVs) that reach the same level 50 stat.' });
+    ui.abilityOrderNote = h('p', { class: 'lc-status ok', role: 'status', 'aria-live': 'polite', hidden: true });
+    ui.abilityOrderWarning = h('p', { class: 'lc-status warn', role: 'status', 'aria-live': 'polite', hidden: true });
     ui.creepToggle = h('input', { type: 'checkbox' });
     ui.creepToggle.checked = state.creep;
     const creepRow = h('div', { class: 'lc-creep-row' },
       h('label', { class: 'lc-switch' }, ui.creepToggle, h('span', { text: 'Speed-creep assumption' })),
       h('p', { class: 'lc-note', text: 'When on, converting Speed keeps you above the fastest max-Speed Pok\u00e9mon you outspeed in the source format, even after rounding at the new level. Nature is never changed.' }));
     ui.creepNote = h('p', { class: 'lc-creep', hidden: true });
-    ui.tableCard = h('section', { class: 'lc-card', hidden: true }, creepRow, grid, h('div', { class: 'lc-totals' }, ui.totEv, ui.totPt), ui.creepNote, ui.note);
+    ui.tableCard = h('section', { class: 'lc-card', hidden: true }, creepRow, grid, h('div', { class: 'lc-totals' }, evSummary, ptSummary), ui.creepNote, ui.abilityOrderNote, ui.abilityOrderWarning, ui.note);
 
     // -- set text + copy, one block under each side of the calculator
     function outBlock(kind, cls, label) {
@@ -228,8 +453,9 @@
     ui.teamStatus = h('p', { class: 'lc-status', role: 'status', 'aria-live': 'polite' });
     ui.teamList = h('ul', { class: 'lc-issues', hidden: true });
     ui.teamOut = h('textarea', { 'aria-label': 'Converted team', class: 'lc-team-out', readOnly: true, spellcheck: 'false' });
+    ui.teamPreview = h('div', { class: 'lc-team-preview', hidden: true });
     ui.teamResult = h('div', { class: 'lc-result', hidden: true },
-      h('h4', { text: 'Converted team' }), ui.teamOut,
+      h('h4', { text: 'Converted team' }), ui.teamOut, ui.teamPreview,
       h('div', { class: 'lc-actions' }, h('button', { type: 'button', class: 'lc-btn primary', text: 'Copy converted team', onclick: () => copyTeam() })));
     const teamCard = h('section', { class: 'lc-card' },
       h('h3', { text: 'Convert a whole team' }),
@@ -297,7 +523,12 @@
     }
 
     on(ui.nature, 'change', () => { if (!state.set) return; state.set.nature = ui.nature.value; C.resync(state.set, opts()); resetPreset(); update(); });
-    on(ui.ability, 'change', () => { if (state.set) state.set.ability = ui.ability.value; update(); });
+    on(ui.ability, 'change', () => {
+      if (!state.set) return;
+      state.set.ability = ui.ability.value;
+      C.resync(state.set, opts());
+      update();
+    });
     on(ui.item, 'input', () => { if (state.set) { state.set.item = ui.item.value; update(); } });
     ui.moves.forEach((el, i) => on(el, 'input', () => { if (state.set) { state.set.moves[i] = el.value; update(); } }));
     on(ui.level, 'input', () => { if (!state.set) return; state.set.level = ui.level.value; update(); });
@@ -380,11 +611,23 @@
       ui.totEv.replaceChildren('EVs ', h('b', { text: t.ev }), ' of 510' + (t.ev > 510 ? ' (over by ' + (t.ev - 510) + ')' : ''));
       ui.totPt.className = 'lc-total champ' + (t.pt > 66 ? ' over' : '');
       ui.totPt.replaceChildren('Points ', h('b', { text: t.pt }), ' of 66' + (t.pt > 66 ? ' (over by ' + (t.pt - 66) + ')' : ''));
+      const evRemaining = C.remainingInvestmentText(t.ev, 510, 'EV');
+      ui.evRemaining.className = 'lc-remaining' + (t.ev > 510 ? ' over' : '');
+      ui.evRemaining.hidden = !evRemaining; ui.evRemaining.textContent = evRemaining;
+      const ptRemaining = C.remainingInvestmentText(t.pt, 66, 'Point');
+      ui.ptRemaining.className = 'lc-remaining' + (t.pt > 66 ? ' over' : '');
+      ui.ptRemaining.hidden = !ptRemaining; ui.ptRemaining.textContent = ptRemaining;
       const showCreep = state.creep && set.creep !== undefined;
       ui.creepNote.hidden = !showCreep;
-      if (showCreep) ui.creepNote.textContent = set.creep ? creepText(set.creep) : 'Speed-creep: no Pok\u00e9mon is slower than your Speed, so there is nothing to protect.';
+      if (showCreep) ui.creepNote.textContent = set.creep ? creepText(set.creep) : 'Speed-creep: no extra Speed investment was applied (none was needed or the minimum threshold was not met).';
+      const adjustment = set.abilityOrderAdjustment;
+      ui.abilityOrderNote.hidden = !adjustment;
+      ui.abilityOrderNote.textContent = adjustment ? adjustment.note : '';
+      ui.abilityOrderWarning.hidden = !set.abilityOrderWarning;
+      ui.abilityOrderWarning.textContent = set.abilityOrderWarning || '';
       ui.outStd.pre.textContent = C.formatPaste(set, 'standard');
       ui.outChamp.pre.textContent = C.formatPaste(set, 'champions');
+      updateIcons();
     }
 
     function importFrom(kind) {
@@ -421,6 +664,9 @@
     function clearTeamResult() {
       ui.teamList.replaceChildren(); ui.teamList.hidden = true;
       ui.teamResult.hidden = true; ui.teamOut.value = '';
+      ui.teamPreview.replaceChildren(); ui.teamPreview.hidden = true;
+      state.previewOutput = '';
+      state.previewMode = null;
       say(ui.teamStatus, '');
     }
     function hideWarn() { ui.warnBox.hidden = true; }
@@ -462,6 +708,9 @@
       ui.teamOut.value = r.output;
       ui.teamOut.rows = Math.min(20, r.output.split('\n').length + 1);
       ui.teamResult.hidden = false;
+      state.previewOutput = r.output;
+      state.previewMode = mode;
+      renderTeamPreview(r.output, mode);
       const hasWarn = r.results.some(x => x.warnings.length);
       say(ui.teamStatus, 'Converted ' + plural(r.results.length, 'Pok\u00e9mon') + (hasWarn ? ', with warnings.' : '.'), hasWarn ? 'warn' : 'ok');
     }
@@ -472,12 +721,69 @@
     }
 
     // data
-    loadDex().then(dex => {
+    function renderTeamPreview(output, mode) {
+      ui.teamPreview.replaceChildren();
+      const rows = [];
+      for (const lines of C.splitTeam(output)) {
+        const parsed = C.parsePaste(lines.join('\n'), lookup, false);
+        if (!parsed) continue;
+        const icon = pokemonIconElement(parsed.pkmn);
+        const itemIcon = itemIconElement(parsed.item);
+        const spread = C.STATS
+          .filter(s => parsed.evsRaw[s] > 0)
+          .map(s => parsed.evsRaw[s] + ' ' + C.PASTE_LABEL[s])
+          .join(' / ');
+        const toChampions = mode === 'toChampions';
+        const unit = toChampions ? 'Point' : 'EV';
+        const limit = toChampions ? 66 : 510;
+        const invested = C.STATS.reduce((sum, stat) => sum + parsed.evsRaw[stat], 0);
+        const remainingText = C.remainingInvestmentText(invested, limit, unit);
+        const name = h('strong', { class: 'lc-preview-name', text: parsed.pkmn.name });
+        const item = h('span', { class: 'lc-preview-item', text: parsed.item || 'No item' });
+        const nature = h('span', { class: 'lc-preview-nature', text: parsed.nature });
+        const allocation = h('span', { class: 'lc-preview-allocation', text: (toChampions ? 'Points: ' : 'EVs: ') + (spread || 'none') });
+        const meta = [
+          itemIcon || h('span', { class: 'lc-item-icon lc-item-icon-empty', 'aria-hidden': 'true' }),
+          item, nature, allocation,
+        ];
+        if (remainingText) meta.push(h('span', {
+          class: 'lc-preview-remaining' + (invested > limit ? ' over' : ''),
+          text: remainingText,
+        }));
+        const row = h('div', { class: 'lc-team-preview-row' },
+          icon || h('span', { class: 'lc-pokemon-icon lc-pokemon-icon-empty', 'aria-hidden': 'true' }),
+          h('div', { class: 'lc-preview-main' }, name,
+            h('div', { class: 'lc-preview-meta' }, ...meta)));
+        rows.push(row);
+      }
+      ui.teamPreview.hidden = rows.length === 0;
+      if (rows.length) ui.teamPreview.append(...rows);
+    }
+
+    function updateIcons() {
+      const set = state.set;
+      const oldIcon = ui.pokemonIcon;
+      const icon = set && set.pkmn ? pokemonIconElement(set.pkmn) : null;
+      const nextIcon = icon || h('span', { class: 'lc-pokemon-icon lc-pokemon-icon-empty', 'aria-hidden': 'true' });
+      oldIcon.replaceWith(nextIcon);
+      ui.pokemonIcon = nextIcon;
+      const itemOld = ui.itemIcon;
+      const itemIcon = set ? itemIconElement(set.item) : null;
+      const nextItemIcon = itemIcon || h('span', { class: 'lc-item-icon lc-item-icon-empty', 'aria-hidden': 'true' });
+      itemOld.replaceWith(nextItemIcon);
+      ui.itemIcon = nextItemIcon;
+    }
+
+    Promise.all([loadDex(), loadItems()]).then(([dex, items]) => {
       state.dex = dex;
+      state.items = items;
+      stateItems = items;
       state.benchmarks = C.buildBenchmarks(dex.list);
       ui.search.disabled = false;
       ui.badge.textContent = dex.source === 'live' ? 'Live Showdown data' : 'Offline copy from ' + (dex.date || 'bundled');
       ui.badge.className = 'lc-badge ' + (dex.source === 'live' ? 'live' : 'offline');
+      updateIcons();
+      if (state.previewOutput) renderTeamPreview(state.previewOutput, state.previewMode);
     }).catch(() => {
       ui.badge.textContent = 'Pok\u00e9dex failed to load';
       ui.badge.className = 'lc-badge offline';

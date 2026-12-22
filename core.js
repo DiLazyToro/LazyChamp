@@ -10,6 +10,10 @@
   'use strict';
 
   const STATS = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+  const ORDER_STATS = ['atk', 'def', 'spa', 'spd', 'spe'];
+  const ORDER_DONORS = ['atk', 'def', 'spa', 'spd', 'hp'];
+  const ORDER_ABILITIES = new Set(['protosynthesis', 'quarkdrive', 'beastboost', 'eelevate']);
+  const ORDER_STAT_LABEL = { hp: 'HP', atk: 'Attack', def: 'Defense', spa: 'Special Attack', spd: 'Special Defense', spe: 'Speed' };
   const STAT_LABEL = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'Sp. Atk', spd: 'Sp. Def', spe: 'Speed' };
   const PASTE_LABEL = { hp: 'HP', atk: 'Atk', def: 'Def', spa: 'SpA', spd: 'SpD', spe: 'Spe' };
 
@@ -128,6 +132,7 @@
   /** Showdown EVs (at `level`) -> Champions points, keeping Speed above the benchmark's level 50 max. */
   function evToPointsCreep(base, ev, mult, level, benchmarks) {
     const plain = evToPoints(base, ev, mult, false, 0);
+    if (ev < 12) return { value: plain, info: null };
     const srcStat = stdStat(base, ev, level, mult, false, 0);
     const bm = findBenchmark(benchmarks, srcStat, b => maxSpeedStd(b, level));
     if (!bm) return { value: plain, info: null };
@@ -144,6 +149,7 @@
   /** Champions points -> Showdown EVs, keeping Speed above the benchmark's max at the Showdown `level`. */
   function pointsToEvCreep(base, points, mult, level, benchmarks) {
     const plain = pointsToEv(base, points, mult, false, 0);
+    if (points < 3) return { value: plain, info: null };
     const srcStat = champStat(base, points, mult, false, 0);
     const bm = findBenchmark(benchmarks, srcStat, maxSpeedChamp);
     if (!bm) return { value: plain, info: null };
@@ -234,7 +240,7 @@
    * Convert one stat from the side the user edited (`from`: 'std' or 'champ') to the other side.
    * opts = { speedCreep: boolean, benchmarks: [...] } enables the speed-creep assumption for Speed only.
    */
-  function syncStat(set, stat, from, opts) {
+  function syncStatRaw(set, stat, from, opts) {
     const base = set.pkmn.baseStats[stat], isHp = stat === 'hp', fx = fixedHp(set.pkmn);
     const mult = natureMult(set.nature, stat);
     const creep = stat === 'spe' && !!(opts && opts.speedCreep && opts.benchmarks && opts.benchmarks.length);
@@ -259,9 +265,149 @@
     }
   }
 
+  function restoreOrderAdjustment(set, from) {
+    const previous = set.abilityOrderAdjustment;
+    set.abilityOrderAdjustment = null;
+    if (!previous) return;
+    if (previous.from === from) {
+      const key = from === 'std' ? 'pts' : 'evs';
+      for (const stat of STATS) set[key][stat] = previous.values[stat];
+    }
+  }
+
+  function orderStat(set, stat, allocation, kind) {
+    const base = set.pkmn.baseStats[stat], mult = natureMult(set.nature, stat);
+    if (kind === 'champ') return champStat(base, allocation[stat], mult, stat === 'hp', fixedHp(set.pkmn));
+    return stdStat(base, allocation[stat], clamp(set.level, 1, 100), mult, stat === 'hp', fixedHp(set.pkmn));
+  }
+
+  function originalOrderLeader(set, from) {
+    const abilityId = String(set.ability || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!ORDER_ABILITIES.has(abilityId)) return null;
+    const kind = from === 'std' ? 'std' : 'champ';
+    const sourceValues = kind === 'std' ? set.evs : set.pts;
+    const sourceMax = kind === 'std' ? 252 : 32;
+    const source = {};
+    for (const stat of STATS) source[stat] = clamp(sourceValues[stat], 0, sourceMax);
+    const sourceStats = {};
+    for (const stat of ORDER_STATS) sourceStats[stat] = orderStat(set, stat, source, kind);
+    let leader = ORDER_STATS[0];
+    for (const stat of ORDER_STATS.slice(1)) {
+      if (sourceStats[stat] > sourceStats[leader]) leader = stat;
+    }
+    return leader;
+  }
+
+  function orderIsStrict(set, leader, allocation, kind) {
+    const leaderValue = orderStat(set, leader, allocation, kind);
+    return ORDER_STATS.every(stat => stat === leader || leaderValue > orderStat(set, stat, allocation, kind));
+  }
+
+  function preserveAbilityStatOrder(set, from, leader) {
+    set.abilityOrderWarning = null;
+    set.abilityOrderAdjustment = null;
+    if (!leader) return;
+    const destinationKind = from === 'std' ? 'champ' : 'std';
+    const key = destinationKind === 'champ' ? 'pts' : 'evs';
+    const original = Object.assign({}, set[key]);
+    const working = Object.assign({}, original);
+    const step = destinationKind === 'champ' ? 1 : 4;
+    const statMax = destinationKind === 'champ' ? 32 : 252;
+    const totalMax = destinationKind === 'champ' ? 66 : 510;
+    const total = () => STATS.reduce((sum, stat) => sum + Number(working[stat] || 0), 0);
+
+    if (orderIsStrict(set, leader, working, destinationKind)) return;
+    if (total() > totalMax) {
+      set.abilityOrderWarning = 'Could not preserve ' + STAT_LABEL[leader] + ' as the highest non-HP stat for ' +
+        set.ability + ' because the converted investment already exceeds the ' + totalMax + ' total limit.';
+      return;
+    }
+
+    const chooseDonor = (requireCompetingStat) => {
+      const leaderValue = orderStat(set, leader, working, destinationKind);
+      const candidates = ORDER_DONORS.filter(stat => stat !== leader && working[stat] >= step)
+        .map((stat, index) => {
+          const before = orderStat(set, stat, working, destinationKind);
+          const reduced = Object.assign({}, working, { [stat]: working[stat] - step });
+          const after = orderStat(set, stat, reduced, destinationKind);
+          return { stat, index, loss: before - after, competing: before >= leaderValue };
+        })
+        .filter(candidate => !requireCompetingStat || candidate.competing);
+      candidates.sort((a, b) =>
+        (a.loss === 0 ? 0 : 1) - (b.loss === 0 ? 0 : 1) ||
+        (a.competing ? 0 : 1) - (b.competing ? 0 : 1) ||
+        a.loss - b.loss || a.index - b.index
+      );
+      return candidates[0] && candidates[0].stat;
+    };
+
+    let attempts = 0;
+    while (!orderIsStrict(set, leader, working, destinationKind) && attempts++ < 512) {
+      if (working[leader] + step <= statMax && total() + step <= totalMax) {
+        working[leader] += step;
+        continue;
+      }
+
+      if (working[leader] + step <= statMax) {
+        const donor = chooseDonor(false);
+        if (!donor) break;
+        working[donor] -= step;
+        working[leader] += step;
+        continue;
+      }
+
+      const donor = chooseDonor(true);
+      if (!donor) break;
+      working[donor] -= step;
+    }
+
+    if (!orderIsStrict(set, leader, working, destinationKind)) {
+      set.abilityOrderWarning = 'Could not preserve ' + STAT_LABEL[leader] + ' as the highest non-HP stat for ' +
+        set.ability + ' within the converted investment limits. The ordinary conversion was kept.';
+      return;
+    }
+
+    for (const stat of STATS) set[key][stat] = working[stat];
+    const unit = destinationKind === 'champ' ? 'Point' : 'EV';
+    const leaderDelta = working[leader] - original[leader];
+    const donors = ORDER_DONORS
+      .filter(stat => stat !== leader && original[stat] > working[stat])
+      .map(stat => ({ stat, amount: original[stat] - working[stat] }));
+    const amountText = amount => amount + ' ' + unit + (amount === 1 ? '' : 's');
+    const leaderLabel = ORDER_STAT_LABEL[leader];
+    const donorText = donors.map(donor => amountText(donor.amount) + ' from ' + ORDER_STAT_LABEL[donor.stat]).join(', ');
+    let note;
+    if (leaderDelta === 0) {
+      note = leaderLabel + "'s original advantage was preserved for " + set.ability +
+        ' by reallocating ' + donorText + '. No additional ' + leaderLabel + ' investment was needed.';
+    } else if (donors.length) {
+      note = leaderLabel + ' increased by ' + amountText(leaderDelta) + '; ' + donorText +
+        (donors.length === 1 ? ' was' : ' were') + ' reallocated to preserve ' + set.ability + "'s highest-stat selection.";
+    } else {
+      note = leaderLabel + ' increased by ' + amountText(leaderDelta) + ' to preserve ' +
+        set.ability + "'s highest-stat selection.";
+    }
+    set.abilityOrderAdjustment = {
+      from, values: original, ability: set.ability, leader, unit, leaderDelta, donors, note,
+    };
+  }
+
+  function syncStat(set, stat, from, opts) {
+    if (!set || !set.pkmn) return;
+    restoreOrderAdjustment(set, from);
+    set.abilityOrderWarning = null;
+    const leader = originalOrderLeader(set, from);
+    syncStatRaw(set, stat, from, opts);
+    preserveAbilityStatOrder(set, from, leader);
+  }
+
   function resync(set, opts) {
     if (!set || !set.pkmn) return;
-    for (const stat of STATS) syncStat(set, stat, set.lastEdited, opts);
+    restoreOrderAdjustment(set, set.lastEdited);
+    set.abilityOrderWarning = null;
+    const leader = originalOrderLeader(set, set.lastEdited);
+    for (const stat of STATS) syncStatRaw(set, stat, set.lastEdited, opts);
+    preserveAbilityStatOrder(set, set.lastEdited, leader);
   }
 
   function applyPreset(set, label) {
@@ -272,6 +418,8 @@
     set.pts = Object.assign(zeroes(), preset.champ);
     set.lastEdited = 'champ';
     set.creep = undefined;
+    set.abilityOrderAdjustment = null;
+    set.abilityOrderWarning = null;
     return true;
   }
 
@@ -279,6 +427,16 @@
     let ev = 0, pt = 0;
     for (const s of STATS) { ev += clamp(set.evs[s], 0, 252); pt += clamp(set.pts[s], 0, 32); }
     return { ev, pt };
+  }
+
+  function remainingInvestmentText(total, limit, unit) {
+    const value = Number(total);
+    const invested = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+    const difference = limit - invested;
+    if (difference === 0) return '';
+    const amount = Math.abs(difference);
+    const label = unit + (amount === 1 ? '' : 's');
+    return difference > 0 ? amount + ' ' + label + ' remaining' : amount + ' ' + label + ' over the limit';
   }
 
 
@@ -358,6 +516,7 @@
 
     const set = newSet(parsed.pkmn);
     set.nature = parsed.nature;
+    set.ability = parsed.ability || set.ability;
     if (toChampions) {
       set.level = parsed.level;              // the paste's own level (100 when missing)
       set.evs = Object.assign(zeroes(), parsed.evs);
@@ -368,6 +527,8 @@
       set.lastEdited = 'champ';              // any Level line in the paste is ignored: points are level 50
     }
     resync(set, opts);
+    if (set.abilityOrderAdjustment) res.notes.push(set.abilityOrderAdjustment.note);
+    if (set.abilityOrderWarning) res.warnings.push(set.abilityOrderWarning);
 
     let out = lines.slice();
     const ci = set.creep;
@@ -498,7 +659,7 @@
     stdStat, champStat, evToPoints, pointsToEv,
     buildBenchmarks, findBenchmark, evToPointsCreep, pointsToEvCreep, syncStat,
     buildPokedex, searchPokedex, abilityList,
-    newSet, resync, applyPreset, totals,
+    newSet, resync, applyPreset, totals, remainingInvestmentText,
     parsePaste, importStandard, importChampions, formatPaste,
     splitTeam, spreadText, convertTeam,
   };

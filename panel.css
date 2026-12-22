@@ -2,7 +2,7 @@
 .lc-root {
   --lc-ink: #1b2030; --lc-raised: #242b3f; --lc-field: #151a28; --lc-line: #38415c;
   --lc-text: #e8ebf4; --lc-muted: #98a2bd;
-  --lc-std: #8aa4ff; --lc-champ: #3ccfb0; --lc-warn: #f0b84a; --lc-bad: #ef6f6f;
+  --lc-std: #8aa4ff; --lc-champ: #3ccfb0; --lc-remaining: #a8cf52; --lc-warn: #f0b84a; --lc-bad: #ef6f6f;
   container-type: inline-size; container-name: lc;
   box-sizing: border-box; min-height: 100%; padding: 16px 18px 28px;
   background: var(--lc-ink); color: var(--lc-text);
@@ -48,11 +48,17 @@
 .lc-root .lc-results li:hover, .lc-root .lc-results li[aria-selected="true"] { background: var(--lc-raised); }
 .lc-root .lc-species { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
 .lc-root .lc-species strong { font-size: 18px; }
+.lc-root .lc-pokemon-icon { display: inline-block; flex: 0 0 40px; width: 40px; height: 30px; background-repeat: no-repeat; image-rendering: pixelated; }
+.lc-root .lc-pokemon-icon-empty { visibility: hidden; }
 .lc-root .lc-chip { font-size: 12px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--lc-line); color: var(--lc-muted); }
 .lc-root .lc-empty { margin: 12px 0 0; color: var(--lc-muted); }
 
 /* set fields */
 .lc-root .lc-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; }
+.lc-root .lc-item-control { display: flex; align-items: center; gap: 6px; }
+.lc-root .lc-item-control input { flex: 1 1 auto; min-width: 0; }
+.lc-root .lc-item-icon { display: inline-block; flex: 0 0 24px; width: 24px; height: 24px; background-repeat: no-repeat; image-rendering: pixelated; vertical-align: middle; }
+.lc-root .lc-item-icon-empty { visibility: hidden; }
 .lc-root .lc-moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px 12px; margin-top: 12px; }
 
 /* comparison table */
@@ -77,10 +83,13 @@
 .lc-root .lc-ctl.std input[type="range"] { accent-color: var(--lc-std); }
 .lc-root .lc-ctl.champ input[type="range"] { accent-color: var(--lc-champ); }
 .lc-root .lc-totals { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.lc-root .lc-total-summary { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .lc-root .lc-total.std b { color: var(--lc-std); }
 .lc-root .lc-total.champ b { color: var(--lc-champ); }
 .lc-root .lc-total.over { color: var(--lc-bad); }
 .lc-root .lc-total.over b { color: var(--lc-bad); }
+.lc-root .lc-remaining { color: var(--lc-remaining); font-size: 12.5px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.lc-root .lc-remaining.over { color: var(--lc-bad); }
 .lc-root .lc-note { margin: 10px 0 0; font-size: 12.5px; color: var(--lc-muted); }
 
 .lc-root .lc-creep-row { margin: 0 0 12px; padding-bottom: 12px; border-bottom: 1px solid var(--lc-line); }
@@ -112,6 +121,17 @@
 .lc-root .lc-team-format { max-width: 340px; margin-bottom: 10px; }
 .lc-root .lc-team-text { min-height: 170px; }
 .lc-root .lc-team-out { min-height: 150px; }
+.lc-root .lc-team-preview { display: grid; gap: 8px; margin-top: 12px; }
+.lc-root .lc-team-preview[hidden] { display: none; }
+.lc-root .lc-team-preview-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--lc-line); border-radius: 7px; background: var(--lc-field); }
+.lc-root .lc-preview-main { min-width: 0; }
+.lc-root .lc-preview-name { display: block; margin-bottom: 3px; }
+.lc-root .lc-preview-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; color: var(--lc-muted); font-size: 12.5px; }
+.lc-root .lc-preview-item { color: var(--lc-text); }
+.lc-root .lc-preview-nature { color: var(--lc-warn); }
+.lc-root .lc-preview-allocation { color: var(--lc-champ); }
+.lc-root .lc-preview-remaining { flex: 0 0 100%; color: var(--lc-remaining); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.lc-root .lc-preview-remaining.over { color: var(--lc-bad); }
 .lc-root .lc-warnbox { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--lc-warn); border-left-width: 4px; border-radius: 6px; background: rgba(240, 184, 74, .08); }
 .lc-root .lc-warnbox strong { color: var(--lc-warn); }
 .lc-root .lc-warnbox p { margin: 6px 0 12px; font-size: 13px; }
